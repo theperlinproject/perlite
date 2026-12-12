@@ -14,7 +14,7 @@
 #include <thread>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 namespace fs = std::filesystem;
 
 namespace {
@@ -57,11 +57,11 @@ namespace {
 
         void Join() {
             proto::RequestNetworkSettingsPacket req;
-            req.clientProtocol = 2225;
+            req.clientProtocol = 2259;
             Send(req);
             Settle();
             proto::LoginPacket login;
-            login.protocolVersion = 2225;
+            login.protocolVersion = 2259;
             login.tokens.identity = account.Identity(account.Chain(false), 2);
             login.tokens.client = account.ClientToken();
             Send(login);

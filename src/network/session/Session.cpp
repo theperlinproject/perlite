@@ -123,6 +123,25 @@ namespace perlite {
         const std::string who = name.empty() ? connection->Describe() : name;
         if (server.Config().debugLogPackets && state != State::InGame)
             LogInfo(who + " -> packet " + std::to_string(id) + " (" + std::to_string(body.size()) + " bytes)");
+        // A private host pause freezes gameplay, not the transport. Process
+        // chunk-radius changes and keepalives even with the menu open. Input
+        // queued before the pause event was already processed in order.
+        if (server.EmbeddedPaused() && state == State::InGame) {
+            switch (id) {
+            case proto::RequestChunkRadiusPacket::kId:
+            case proto::TickSyncPacket::kId:
+            case proto::NetworkStackLatencyPacket::kId:
+            case proto::PacketViolationWarningPacket::kId:
+            case proto::DisconnectPacket::kId:
+            case proto::ClientCacheStatusPacket::kId:
+            case proto::PlayerSkinPacket::kId:
+            case proto::PlayerActionPacket::kId: // only dimension ACK is accepted while paused
+            case proto::ItemStackRequestPacket::kId: // acknowledge/reject, never mutate
+                break;
+            default:
+                return;
+            }
+        }
         switch (id) {
         case proto::PacketViolationWarningPacket::kId: {
             // The client could not read a packet we sent; it names the packet and the reason.
@@ -238,12 +257,31 @@ namespace perlite {
         }
     }
 
+    void Session::OnEmbeddedPause(bool paused) {
+        if (state != State::InGame)
+            return;
+        // The pause menu releases held controls. Cancel transient item use
+        // without firing a charged projectile or completing a food action.
+        if (paused) {
+            StopBreaking();
+            StopUsing();
+            crossbowAwaitRelease = false;
+        }
+        // A paused connection can legitimately have no movement packets for
+        // hours. Reset its idle timer and send the authoritative time now.
+        lastPacket = std::chrono::steady_clock::now();
+        lastHeartbeat = {};
+    }
+
     void Session::Tick(uint64_t) {
         if (state == State::Closed)
             return;
-        if (state == State::InGame)
+        const bool paused = server.EmbeddedPaused();
+        if (state == State::InGame && !paused)
             SurvivalTick();
         const auto now = std::chrono::steady_clock::now();
+        if (paused && state == State::InGame)
+            lastPacket = now;
         if (!connection->Alive()) {
             Close();
             return;

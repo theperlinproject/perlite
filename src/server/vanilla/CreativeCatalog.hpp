@@ -4,7 +4,7 @@
 
 namespace perlite {
     struct CreativeContent {
-        proto2225::CreativeContentPacket packet;
+        proto2259::CreativeContentPacket packet;
         std::vector<CreativeItemEntry> entries;
         std::vector<std::string> missing;
     };

@@ -98,6 +98,10 @@ namespace perlite {
         impl->handle.reset();
     }
 
+    bool EmbeddedServer::SetPaused(bool paused) {
+        return impl->running && perlite_set_paused(impl->handle->server, paused ? 1 : 0) == 0;
+    }
+
     bool EmbeddedServer::Running() const {
         if (!impl->running)
             return false;

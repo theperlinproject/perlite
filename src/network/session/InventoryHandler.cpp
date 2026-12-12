@@ -132,7 +132,7 @@ namespace perlite {
                 inventoryRefresh = true;
                 continue;
             }
-            if (dead || gameMode == 6 || isVisitor || awaitingDimensionAck) {
+            if (server.EmbeddedPaused() || dead || gameMode == 6 || isVisitor || awaitingDimensionAck) {
                 reply.responses.push_back(MakeResponse(inventory, r.requestId, RequestResult{}));
                 inventoryRefresh = true;
                 continue;

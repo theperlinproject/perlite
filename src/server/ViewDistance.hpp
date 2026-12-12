@@ -20,7 +20,9 @@ namespace perlite {
                                                   std::optional<int64_t> explicitMaximum) {
         if (explicitMaximum)
             return NormalizeViewDistanceLimit(*explicitMaximum);
-        if (!loopbackOnly && legacyViewDistance)
+        if (loopbackOnly)
+            return 0; // A saved public-server cap must never pin a local world.
+        if (legacyViewDistance)
             return NormalizeViewDistanceLimit(*legacyViewDistance);
         return NormalizeViewDistanceLimit(configured);
     }

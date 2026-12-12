@@ -17,6 +17,6 @@ namespace perlite::serverdata {
     const std::vector<EntityType>& EntityTypes();
     const std::vector<uint8_t>& EntityIdentifiersNbt();
     const std::vector<uint8_t>& JigsawStructureDataNbt();
-    const proto2225::BiomeDefinitionListPacket& BiomeDefinitions();
+    const proto2259::BiomeDefinitionListPacket& BiomeDefinitions();
     int32_t LegacyEntityId(const std::string& identifier);
 }

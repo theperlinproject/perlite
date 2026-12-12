@@ -18,6 +18,7 @@ namespace perlite {
 
         bool Start(const std::string& dataDir, const std::string& configJson, std::string& error);
         void Stop();
+        bool SetPaused(bool paused);
         bool Running() const;
 
         void Tick();

@@ -37,6 +37,8 @@ namespace perlite {
             awaitingDimensionAck = false;
             return;
         }
+        if (server.EmbeddedPaused())
+            return;
         switch (a.action) {
         case proto::Action::SwapOffhand:
             SwapOffhand();

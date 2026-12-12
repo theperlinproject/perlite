@@ -3601,7 +3601,9 @@
           "35": "decorated_pot",
           "36": "crafter",
           "-9": "none",
-          "-1": "inventory"
+          "-1": "inventory",
+          "38": "disc_press",
+          "39": "virtual_container"
         }
       }
     ],
@@ -3674,14 +3676,14 @@
           "61": "smithing_table_template",
           "62": "crafter",
           "63": "dynamic",
-          "64": "registry",
-          "65": "recipe_food",
-          "66": "recipe_blocks",
-          "67": "recipe_furnace_items",
-          "68": "reserved_a",
-          "69": "reserved_b",
-          "70": "reserved_c",
-          "71": "reserved_d"
+          "64": "recipe_food",
+          "65": "recipe_blocks",
+          "66": "recipe_furnace_items",
+          "67": "disc_press_block",
+          "68": "disc_press_dye",
+          "69": "disc_press_disc",
+          "70": "disc_press_result_preview",
+          "71": "virtual_container"
         }
       }
     ],
@@ -5223,6 +5225,21 @@
             "option",
             "PresenceInfo"
           ]
+        },
+        {
+          "name": "managed_chat_info",
+          "type": [
+            "option",
+            [
+              "container",
+              [
+                {
+                  "name": "enabled",
+                  "type": "bool"
+                }
+              ]
+            ]
+          ]
         }
       ]
     ],
@@ -5381,7 +5398,16 @@
           "147": "editor_not_allowed",
           "148": "missing_structure_data",
           "149": "unsupported_transport",
-          "150": "sub_client_login_not_bound"
+          "150": "sub_client_login_not_bound",
+          "151": "session_runtime_error",
+          "152": "session_invalid_response",
+          "153": "session_network_error",
+          "154": "session_service_error",
+          "155": "session_service_unavailable",
+          "156": "session_throttled",
+          "157": "session_request_rejected",
+          "158": "session_unknown_error",
+          "159": "broken_data"
         }
       }
     ],
@@ -6327,67 +6353,11 @@
         },
         {
           "name": "color",
-          "type": "lu32"
+          "type": "li32"
         },
         {
           "name": "duration",
           "type": "lu64"
-        }
-      ]
-    ],
-    "DataStorePropertyValue": [
-      "container",
-      [
-        {
-          "name": "type",
-          "type": [
-            "mapper",
-            {
-              "type": "li32",
-              "mappings": {
-                "0": "none",
-                "1": "bool",
-                "2": "int64",
-                "4": "string",
-                "6": "map"
-              }
-            }
-          ]
-        },
-        {
-          "name": "value",
-          "type": [
-            "switch",
-            {
-              "compareTo": "type",
-              "fields": {
-                "none": "void",
-                "bool": "bool",
-                "int64": "li64",
-                "string": "string",
-                "map": [
-                  "array",
-                  {
-                    "countType": "varint",
-                    "type": "DataStoreMapEntry"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    ],
-    "DataStoreMapEntry": [
-      "container",
-      [
-        {
-          "name": "key",
-          "type": "string"
-        },
-        {
-          "name": "value",
-          "type": "DataStorePropertyValue"
         }
       ]
     ],
@@ -6399,7 +6369,7 @@
           "type": [
             "mapper",
             {
-              "type": "lu32",
+              "type": "varint",
               "mappings": {
                 "0": "update",
                 "1": "change",
@@ -6419,51 +6389,15 @@
                   "container",
                   [
                     {
-                      "name": "name",
+                      "name": "variable_name",
                       "type": "string"
                     },
                     {
-                      "name": "property",
-                      "type": "string"
-                    },
-                    {
-                      "name": "path",
-                      "type": "string"
-                    },
-                    {
-                      "name": "data_type",
-                      "type": [
-                        "mapper",
-                        {
-                          "type": "lu32",
-                          "mappings": {
-                            "0": "double",
-                            "1": "bool",
-                            "2": "string"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "name": "data",
-                      "type": [
-                        "switch",
-                        {
-                          "compareTo": "data_type",
-                          "fields": {
-                            "double": "lf64",
-                            "bool": "bool",
-                            "string": "string"
-                          }
-                        }
-                      ]
+                      "name": "value",
+                      "type": "DataStoreValue"
                     },
                     {
                       "name": "update_count",
-                      "type": "lu32"
-                    },
-                    {
-                      "name": "path_update_count",
                       "type": "lu32"
                     }
                   ]
@@ -6472,11 +6406,7 @@
                   "container",
                   [
                     {
-                      "name": "name",
-                      "type": "string"
-                    },
-                    {
-                      "name": "property",
+                      "name": "variable_name",
                       "type": "string"
                     },
                     {
@@ -6485,7 +6415,7 @@
                     },
                     {
                       "name": "new_value",
-                      "type": "DataStorePropertyValue"
+                      "type": "DataStoreValue"
                     }
                   ]
                 ],
@@ -6493,7 +6423,7 @@
                   "container",
                   [
                     {
-                      "name": "name",
+                      "name": "variable_name",
                       "type": "string"
                     }
                   ]
@@ -6746,7 +6676,8 @@
               "mappings": {
                 "0": "bool",
                 "1": "float",
-                "2": "colour"
+                "2": "colour",
+                "3": "string"
               }
             }
           ]
@@ -6817,6 +6748,19 @@
                         "option",
                         "li32"
                       ]
+                    }
+                  ]
+                ],
+                "string": [
+                  "container",
+                  [
+                    {
+                      "name": "string_value",
+                      "type": "string"
+                    },
+                    {
+                      "name": "string_operation",
+                      "type": "string"
                     }
                   ]
                 ]
@@ -7021,109 +6965,6 @@
         {
           "name": "total_low_cost_ns",
           "type": "lu64"
-        }
-      ]
-    ],
-    "PrimitiveShape": [
-      "container",
-      [
-        {
-          "name": "network_id",
-          "type": "varint64"
-        },
-        {
-          "name": "type",
-          "type": [
-            "option",
-            [
-              "mapper",
-              {
-                "type": "u8",
-                "mappings": {
-                  "0": "line",
-                  "1": "box",
-                  "2": "sphere",
-                  "3": "circle",
-                  "4": "text",
-                  "5": "arrow"
-                }
-              }
-            ]
-          ]
-        },
-        {
-          "name": "location",
-          "type": [
-            "option",
-            "vec3f"
-          ]
-        },
-        {
-          "name": "scale",
-          "type": [
-            "option",
-            "lf32"
-          ]
-        },
-        {
-          "name": "rotation",
-          "type": [
-            "option",
-            "vec3f"
-          ]
-        },
-        {
-          "name": "total_time_left",
-          "type": [
-            "option",
-            "lf32"
-          ]
-        },
-        {
-          "name": "max_render_distance",
-          "type": [
-            "option",
-            "lf32"
-          ]
-        },
-        {
-          "name": "color",
-          "type": [
-            "option",
-            "li32"
-          ]
-        },
-        {
-          "name": "dimension_id",
-          "type": [
-            "option",
-            "zigzag32"
-          ]
-        },
-        {
-          "name": "attached_to_entity_id",
-          "type": [
-            "option",
-            "zigzag64"
-          ]
-        },
-        {
-          "name": "extra_shape_data",
-          "type": [
-            "switch",
-            {
-              "compareTo": "type",
-              "fields": {
-                "line": "ShapeLine",
-                "box": "ShapeBox",
-                "sphere": "ShapeSphere",
-                "circle": "ShapeCircle",
-                "text": "ShapeText",
-                "arrow": "ShapeArrow"
-              },
-              "default": "void"
-            }
-          ]
         }
       ]
     ],
@@ -7441,7 +7282,7 @@
                 "161": "correct_player_move_prediction",
                 "162": "item_registry",
                 "163": "filter_text_packet",
-                "164": "primitive_shapes",
+                "164": "debug_renderer",
                 "165": "sync_entity_property",
                 "166": "add_volume_entity",
                 "167": "remove_volume_entity",
@@ -7536,7 +7377,14 @@
                 "357": "set_passenger_of_block",
                 "358": "serverbound_cursor_item_drag",
                 "359": "clientbound_play_audio_content",
-                "360": "serverbound_register_audio_content"
+                "360": "serverbound_register_audio_content",
+                "361": "chat",
+                "362": "serverbound_request_online_music_playback",
+                "363": "clientbound_online_music_playback_response",
+                "364": "player_toggle_armor_visibility_request",
+                "365": "clientbound_music_playback_failure",
+                "366": "virtual_container_open",
+                "367": "virtual_container_close"
               }
             }
           ]
@@ -7705,7 +7553,6 @@
                 "correct_player_move_prediction": "packet_correct_player_move_prediction",
                 "item_registry": "packet_item_registry",
                 "filter_text_packet": "packet_filter_text_packet",
-                "primitive_shapes": "packet_primitive_shapes",
                 "sync_entity_property": "packet_sync_entity_property",
                 "add_volume_entity": "packet_add_volume_entity",
                 "remove_volume_entity": "packet_remove_volume_entity",
@@ -7801,7 +7648,15 @@
                 "set_passenger_of_block": "packet_set_passenger_of_block",
                 "serverbound_cursor_item_drag": "packet_serverbound_cursor_item_drag",
                 "clientbound_play_audio_content": "packet_clientbound_play_audio_content",
-                "serverbound_register_audio_content": "packet_serverbound_register_audio_content"
+                "serverbound_register_audio_content": "packet_serverbound_register_audio_content",
+                "chat": "packet_chat",
+                "serverbound_request_online_music_playback": "packet_serverbound_request_online_music_playback",
+                "clientbound_online_music_playback_response": "packet_clientbound_online_music_playback_response",
+                "player_toggle_armor_visibility_request": "packet_player_toggle_armor_visibility_request",
+                "clientbound_music_playback_failure": "packet_clientbound_music_playback_failure",
+                "virtual_container_open": "packet_virtual_container_open",
+                "virtual_container_close": "packet_virtual_container_close",
+                "debug_renderer": "packet_debug_renderer"
               }
             }
           ]
@@ -7982,8 +7837,8 @@
           "type": "bool"
         },
         {
-          "name": "has_editor_packs",
-          "type": "bool"
+          "name": "editor_pack_types",
+          "type": "u8"
         }
       ]
     ],
@@ -8184,6 +8039,10 @@
                           "type": "string"
                         }
                       ]
+                    },
+                    {
+                      "name": "queue",
+                      "type": "bool"
                     }
                   ]
                 ],
@@ -8203,6 +8062,10 @@
                           "type": "string"
                         }
                       ]
+                    },
+                    {
+                      "name": "queue",
+                      "type": "bool"
                     }
                   ]
                 ],
@@ -8222,6 +8085,10 @@
                           "type": "string"
                         }
                       ]
+                    },
+                    {
+                      "name": "queue",
+                      "type": "bool"
                     }
                   ]
                 ]
@@ -11152,6 +11019,10 @@
         {
           "name": "execute_on_first_tick",
           "type": "bool"
+        },
+        {
+          "name": "last_output_is_raw_message",
+          "type": "bool"
         }
       ]
     ],
@@ -11195,6 +11066,13 @@
                         "countType": "varint",
                         "type": "string"
                       }
+                    ]
+                  },
+                  {
+                    "name": "raw_message",
+                    "type": [
+                      "option",
+                      "string"
                     ]
                   }
                 ]
@@ -11393,6 +11271,13 @@
             "option",
             "GatheringJoinInfo"
           ]
+        },
+        {
+          "name": "ui_options",
+          "type": [
+            "option",
+            "TransferUIOptions"
+          ]
         }
       ]
     ],
@@ -11435,6 +11320,20 @@
           "type": [
             "option",
             "lf32"
+          ]
+        },
+        {
+          "name": "start_delay_seconds",
+          "type": [
+            "option",
+            "lf32"
+          ]
+        },
+        {
+          "name": "attach_options",
+          "type": [
+            "option",
+            "SoundAttachOptions"
           ]
         }
       ]
@@ -11563,6 +11462,10 @@
         },
         {
           "name": "water_logged",
+          "type": "bool"
+        },
+        {
+          "name": "keep_structure_void",
           "type": "bool"
         }
       ]
@@ -12968,6 +12871,20 @@
         {
           "name": "client_throttle_scalar",
           "type": "lf32"
+        },
+        {
+          "name": "sctp_recovery_profile",
+          "type": [
+            "mapper",
+            {
+              "type": "u8",
+              "mappings": {
+                "0": "default",
+                "1": "fast",
+                "2": "balanced"
+              }
+            }
+          ]
         }
       ]
     ],
@@ -13015,7 +12932,8 @@
                 "1": "mouse",
                 "2": "touch",
                 "3": "game_pad",
-                "4": "motion_controller"
+                "4": "motion_controller",
+                "5": "game_pad_and_mouse"
               }
             }
           ]
@@ -13691,21 +13609,6 @@
         {
           "name": "from_server",
           "type": "bool"
-        }
-      ]
-    ],
-    "packet_primitive_shapes": [
-      "container",
-      [
-        {
-          "name": "shapes",
-          "type": [
-            "array",
-            {
-              "countType": "varint",
-              "type": "PrimitiveShape"
-            }
-          ]
         }
       ]
     ],
@@ -14460,8 +14363,12 @@
           "type": "bool"
         },
         {
-          "name": "payload",
-          "type": "nbt"
+          "name": "raw_variant_name",
+          "type": "string"
+        },
+        {
+          "name": "raw_variant_data",
+          "type": "string"
         }
       ]
     ],
@@ -15748,10 +15655,10 @@
           "type": [
             "mapper",
             {
-              "type": "u8",
+              "type": "varint",
               "mappings": {
-                "0": "stop",
-                "1": "start"
+                "0": "start",
+                "1": "stop"
               }
             }
           ]
@@ -15772,6 +15679,43 @@
                     },
                     {
                       "name": "file_prefix",
+                      "type": "string"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "action_copy",
+          "type": [
+            "mapper",
+            {
+              "type": "varint",
+              "mappings": {
+                "0": "start",
+                "1": "stop"
+              }
+            }
+          ]
+        },
+        {
+          "anon": true,
+          "type": [
+            "switch",
+            {
+              "compareTo": "action_copy",
+              "fields": {
+                "start": [
+                  "container",
+                  [
+                    {
+                      "name": "frame_rate_copy",
+                      "type": "li32"
+                    },
+                    {
+                      "name": "file_prefix_copy",
                       "type": "string"
                     }
                   ]
@@ -16130,51 +16074,15 @@
       "container",
       [
         {
-          "name": "name",
+          "name": "variable_name",
           "type": "string"
         },
         {
-          "name": "property",
-          "type": "string"
-        },
-        {
-          "name": "path",
-          "type": "string"
-        },
-        {
-          "name": "data_type",
-          "type": [
-            "mapper",
-            {
-              "type": "lu32",
-              "mappings": {
-                "0": "double",
-                "1": "bool",
-                "2": "string"
-              }
-            }
-          ]
-        },
-        {
-          "name": "data",
-          "type": [
-            "switch",
-            {
-              "compareTo": "data_type",
-              "fields": {
-                "double": "lf64",
-                "bool": "bool",
-                "string": "string"
-              }
-            }
-          ]
+          "name": "value",
+          "type": "DataStoreValue"
         },
         {
           "name": "update_count",
-          "type": "lu32"
-        },
-        {
-          "name": "path_update_count",
           "type": "lu32"
         }
       ]
@@ -16720,6 +16628,14 @@
               }
             }
           ]
+        },
+        {
+          "name": "block_type",
+          "type": "lu64"
+        },
+        {
+          "name": "pack_uuid",
+          "type": "uuid"
         }
       ]
     ],
@@ -17039,6 +16955,355 @@
               "countType": "varint",
               "type": "AudioContentRegistrationEntry"
             }
+          ]
+        }
+      ]
+    ],
+    "SignedChat": [
+      "container",
+      [
+        {
+          "name": "key_id",
+          "type": "string"
+        },
+        {
+          "name": "sender_id",
+          "type": "string"
+        },
+        {
+          "name": "message_id",
+          "type": "string"
+        },
+        {
+          "name": "scan_text",
+          "type": "string"
+        },
+        {
+          "name": "redacted_text",
+          "type": "string"
+        },
+        {
+          "name": "author_name",
+          "type": "string"
+        },
+        {
+          "name": "signature",
+          "type": "string"
+        }
+      ]
+    ],
+    "ChatFormatting": [
+      "container",
+      [
+        {
+          "name": "name_prefix",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "name_postfix",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "message_prefix",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "message_postfix",
+          "type": [
+            "option",
+            "string"
+          ]
+        }
+      ]
+    ],
+    "MusicPlaybackFailureEntry": [
+      "container",
+      [
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    ],
+    "TransferUIOptions": [
+      "container",
+      [
+        {
+          "name": "title_text",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "body_text",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "title_visible",
+          "type": [
+            "option",
+            "bool"
+          ]
+        },
+        {
+          "name": "body_visible",
+          "type": [
+            "option",
+            "bool"
+          ]
+        },
+        {
+          "name": "cancel_button_text",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "cancel_button_visible",
+          "type": [
+            "option",
+            "bool"
+          ]
+        },
+        {
+          "name": "cancel_button_delay_seconds",
+          "type": [
+            "option",
+            "lf32"
+          ]
+        }
+      ]
+    ],
+    "SoundAttachOptions": [
+      "container",
+      [
+        {
+          "name": "entity_runtime_id",
+          "type": "varint64"
+        }
+      ]
+    ],
+    "packet_chat": [
+      "container",
+      [
+        {
+          "name": "signed_chat",
+          "type": "SignedChat"
+        },
+        {
+          "name": "room_id",
+          "type": [
+            "option",
+            "string"
+          ]
+        },
+        {
+          "name": "formatting",
+          "type": [
+            "option",
+            "ChatFormatting"
+          ]
+        }
+      ]
+    ],
+    "packet_serverbound_request_online_music_playback": [
+      "container",
+      [
+        {
+          "name": "request_id",
+          "type": "lu32"
+        },
+        {
+          "name": "sound_event_name",
+          "type": "string"
+        }
+      ]
+    ],
+    "packet_clientbound_online_music_playback_response": [
+      "container",
+      [
+        {
+          "name": "request_id",
+          "type": "lu32"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "shared_metadata",
+          "type": "string"
+        },
+        {
+          "name": "playback_content",
+          "type": "string"
+        }
+      ]
+    ],
+    "packet_player_toggle_armor_visibility_request": [
+      "container",
+      [
+        {
+          "name": "hide_armor",
+          "type": "bool"
+        }
+      ]
+    ],
+    "packet_clientbound_music_playback_failure": [
+      "container",
+      [
+        {
+          "name": "failures",
+          "type": [
+            "array",
+            {
+              "countType": "varint",
+              "type": "MusicPlaybackFailureEntry"
+            }
+          ]
+        }
+      ]
+    ],
+    "packet_virtual_container_open": [
+      "container",
+      [
+        {
+          "name": "window_id",
+          "type": "u8"
+        },
+        {
+          "name": "session_id",
+          "type": "varint64"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "content",
+          "type": [
+            "array",
+            {
+              "countType": "varint",
+              "type": "ItemV4"
+            }
+          ]
+        }
+      ]
+    ],
+    "packet_virtual_container_close": [
+      "container",
+      [
+        {
+          "name": "session_id",
+          "type": "varint64"
+        },
+        {
+          "name": "kind",
+          "type": [
+            "mapper",
+            {
+              "type": "u8",
+              "mappings": {
+                "0": "request",
+                "1": "closed",
+                "2": "confirmed"
+              }
+            }
+          ]
+        },
+        {
+          "name": "cause",
+          "type": [
+            "mapper",
+            {
+              "type": "u8",
+              "mappings": {
+                "0": "unknown",
+                "1": "user_closed",
+                "2": "server_requested",
+                "3": "user_busy",
+                "4": "client_not_ready",
+                "5": "invalid_contents",
+                "6": "ui_creation_failed",
+                "7": "ui_cancelled"
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "DataStoreValue": [
+      "container",
+      [
+        {
+          "name": "data_type",
+          "type": [
+            "mapper",
+            {
+              "type": "varint",
+              "mappings": {
+                "0": "double",
+                "1": "bool",
+                "2": "string",
+                "3": "string_array"
+              }
+            }
+          ]
+        },
+        {
+          "name": "data",
+          "type": [
+            "switch",
+            {
+              "compareTo": "data_type",
+              "fields": {
+                "double": "lf64",
+                "bool": "bool",
+                "string": "string",
+                "string_array": [
+                  "array",
+                  {
+                    "countType": "varint",
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "packet_debug_renderer": [
+      "container",
+      [
+        {
+          "name": "type",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": [
+            "option",
+            "DebugMarkerData"
           ]
         }
       ]

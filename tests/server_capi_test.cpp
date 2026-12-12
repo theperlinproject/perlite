@@ -6,13 +6,16 @@
 #include "protocol/Packets.hpp"
 
 #include <chrono>
+#include <string_view>
 #include <thread>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 
 int main() {
     CHECK(perlite_abi_version() == 1);
+    CHECK(perlite_bedrock_protocol() == 2259);
+    CHECK(std::string_view(perlite_bedrock_version()) == "1.26.70");
     perlite_options options{};
     options.loopback_only = 1;
     options.data_dir = "capi_test_data";
@@ -26,8 +29,8 @@ int main() {
 
     perlite_conn* conn = perlite_connect_loopback(server);
     CHECK(conn != nullptr);
-    perlite::proto2225::RequestNetworkSettingsPacket req;
-    req.clientProtocol = 2225;
+    perlite::proto2259::RequestNetworkSettingsPacket req;
+    req.clientProtocol = perlite_bedrock_protocol();
     std::vector<uint8_t> body, content;
     perlite::net::EncodeChecked(req, body);
     BatchCodec::AppendPacket(content, proto::RequestNetworkSettingsPacket::kId, body);

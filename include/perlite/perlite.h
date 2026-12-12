@@ -3,6 +3,8 @@
 
 /* Native gameplay and host-provided loopback plugin snapshots. */
 #define PERLITE_NATIVE_GAMEPLAY_AND_HOST_PLUGINS 1
+#define PERLITE_HAS_EMBEDDED_PROTOCOL_INFO 1
+#define PERLITE_HAS_EMBEDDED_PAUSE 1
 
 #include <stddef.h>
 #include <stdint.h>
@@ -38,6 +40,8 @@ typedef struct perlite_options {
 typedef void (*perlite_log_fn)(int level, const char* text, void* user);
 
 PERLITE_API uint32_t perlite_abi_version(void);
+PERLITE_API int32_t perlite_bedrock_protocol(void);
+PERLITE_API const char* perlite_bedrock_version(void);
 PERLITE_API void perlite_set_log(perlite_log_fn fn, void* user);
 
 PERLITE_API perlite_server* perlite_create(const perlite_options* options);
@@ -49,6 +53,10 @@ PERLITE_API int perlite_run_async(perlite_server* server);
 
 PERLITE_API int perlite_is_running(perlite_server* server);
 
+/* Queue a pause/resume at the server's next tick boundary. Only available for
+ * loopback-only servers. Returns 0 on success, -1 for an invalid/nonlocal server.
+ * Networking and chunk streaming continue while gameplay is paused. */
+PERLITE_API int perlite_set_paused(perlite_server* server, int paused);
 PERLITE_API void perlite_tick(perlite_server* server);
 PERLITE_API void perlite_stop(perlite_server* server);
 PERLITE_API void perlite_destroy(perlite_server* server);

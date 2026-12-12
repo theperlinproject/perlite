@@ -1,5 +1,6 @@
 #include "world/container/ContainerKind.hpp"
 #include "server/Server.hpp"
+#include "server/EmbeddedPause.hpp"
 #include "server/JoinTerrain.hpp"
 #include "network/session/GameplayRules.hpp"
 #include "world/actor/projectile/WeatherRules.hpp"
@@ -374,6 +375,11 @@ namespace perlite {
             if (t.joinable())
                 t.join();
         locateThreads.clear();
+        // Do not lose generated structure loot when saving directly from the
+        // pause menu after expanding render distance. Finalize only terrain
+        // already integrated into memory, without advancing game time.
+        if (embeddedPaused && chunks && storage)
+            InitializeReadyChunks();
         CloseWorld();
         for (auto& [id, session] : sessions)
             session->Kick("Server closed");
@@ -411,7 +417,14 @@ namespace perlite {
         }
     }
 
+    bool Server::SetEmbeddedPaused(bool paused) {
+        return QueueEmbeddedPause(events, config.loopbackOnly, paused);
+    }
+
     std::chrono::nanoseconds Server::TickDelay() const {
+        // Do not busy-spin if the host pauses during a /tick sprint or step.
+        if (embeddedPaused)
+            return std::chrono::milliseconds(50);
         if (sprintRemaining > 0 || (frozen && stepRemaining > 0))
             return std::chrono::nanoseconds(0);
         return std::chrono::nanoseconds(static_cast<int64_t>(1'000'000'000.0 / tickRateTarget));
@@ -462,6 +475,36 @@ namespace perlite {
         };
     }
 
+    void Server::InitializeReadyChunks() {
+        // Animals come with new land only: a chunk read back from the world does not breed a new herd.
+        const auto fresh = [](ChunkManager& w, ChunkPos pos) {
+            const auto entry = w.Peek(pos);
+            return entry && entry->column.generatedNow;
+        };
+        for (const ChunkPos& ready : chunks->TakeReady()) {
+            const bool generated = fresh(*chunks, ready);
+            LoadContainers(kOverworld, ready);
+            ConsumeGenerated(kOverworld, ready);
+            ConnectChunk(kOverworld, ready);
+            QueueChunkRedstone(kOverworld, ready);
+            if (generated)
+                mobWorld->OnChunkReady(ready.x, ready.z);
+        }
+        for (size_t d = 0; d < otherWorlds.size(); d++)
+            if (otherWorlds[d])
+                for (const ChunkPos& ready : otherWorlds[d]->TakeReady()) {
+                    const bool generated = fresh(*otherWorlds[d], ready);
+                    LoadContainers(static_cast<int>(d), ready);
+                    ConsumeGenerated(static_cast<int>(d), ready);
+                    ConnectChunk(static_cast<int>(d), ready);
+                    QueueChunkRedstone(static_cast<int>(d), ready);
+                    if (generated)
+                        MobsIn(static_cast<int>(d)).OnChunkReady(ready.x, ready.z);
+                    if (static_cast<int>(d) == kEnd)
+                        fight->OnChunkReady(ready.x, ready.z);
+                }
+    }
+
     void Server::Tick() {
         const auto began = std::chrono::steady_clock::now();
         tickTimes.push_back(began);
@@ -477,7 +520,7 @@ namespace perlite {
         UpdateChunkViewers();
         sections.Mark("network");
         DrainLocate();
-        const bool advance = !frozen || stepRemaining > 0 || sprintRemaining > 0;
+        const bool advance = AdvanceWorldTick(embeddedPaused, frozen, stepRemaining, sprintRemaining);
         if (advance) {
             tick++;
             if (RuleValue("dodaylightcycle"))
@@ -488,33 +531,7 @@ namespace perlite {
                 stepRemaining--;
             TickItems();
             sections.Mark("items");
-            // Animals come with new land only: a chunk read back from the world does not breed a new herd.
-            const auto fresh = [](ChunkManager& w, ChunkPos pos) {
-                const auto entry = w.Peek(pos);
-                return entry && entry->column.generatedNow;
-            };
-            for (const ChunkPos& ready : chunks->TakeReady()) {
-                const bool generated = fresh(*chunks, ready);
-                LoadContainers(kOverworld, ready);
-                ConsumeGenerated(kOverworld, ready);
-                ConnectChunk(kOverworld, ready);
-                QueueChunkRedstone(kOverworld, ready);
-                if (generated)
-                    mobWorld->OnChunkReady(ready.x, ready.z);
-            }
-            for (size_t d = 0; d < otherWorlds.size(); d++)
-                if (otherWorlds[d])
-                    for (const ChunkPos& ready : otherWorlds[d]->TakeReady()) {
-                        const bool generated = fresh(*otherWorlds[d], ready);
-                        LoadContainers(static_cast<int>(d), ready);
-                        ConsumeGenerated(static_cast<int>(d), ready);
-                        ConnectChunk(static_cast<int>(d), ready);
-                        QueueChunkRedstone(static_cast<int>(d), ready);
-                        if (generated)
-                            MobsIn(static_cast<int>(d)).OnChunkReady(ready.x, ready.z);
-                        if (static_cast<int>(d) == kEnd)
-                            fight->OnChunkReady(ready.x, ready.z);
-                    }
+            InitializeReadyChunks();
             sections.Mark("chunks ready");
             mobWorld->Tick();
             for (int d = 1; d < kDimensionCount; d++)
@@ -593,7 +610,10 @@ namespace perlite {
         }
         sections.Mark("sessions");
         ReapClosed();
-        if (--unloadCountdown <= 0) {
+        // Fresh chunks streamed during pause have not had their gameplay
+        // initialization (loot, mobs, redstone) processed yet. Do not evict
+        // them before the first resumed tick consumes those pending records.
+        if (!embeddedPaused && --unloadCountdown <= 0) {
             unloadCountdown = 100;
             UnloadFarChunks();
         }
@@ -914,6 +934,21 @@ namespace perlite {
                 if (const auto it = sessions.find(e.connection->id); it != sessions.end())
                     it->second->Close();
                 break;
+            case NetEvent::Type::HostPause:
+            case NetEvent::Type::HostResume: {
+                const bool paused = e.type == NetEvent::Type::HostPause;
+                if (!config.loopbackOnly || paused == embeddedPaused)
+                    break;
+                const auto now = std::chrono::steady_clock::now();
+                if (paused)
+                    embeddedPausedAt = now;
+                else if (sprintRemaining > 0)
+                    sprintStarted += now - embeddedPausedAt;
+                embeddedPaused = paused;
+                for (auto& [id, session] : sessions)
+                    session->OnEmbeddedPause(paused);
+                break;
+            }
             }
         }
     }
@@ -1763,16 +1798,16 @@ namespace perlite {
 
     void Server::BuildItemPackets() {
         BlockCatalog& catalog = BlockCatalog::Instance();
-        proto2225::ItemRegistryPacket registry;
+        proto2259::ItemRegistryPacket registry;
         std::unordered_map<std::string, const std::vector<uint8_t>*> components;
         for (const NamedNbt& c : BedrockData::Instance().ItemComponents())
             components[c.name] = &c.nbt;
         for (const CatalogItem& item : catalog.Items()) {
-            proto2225::ItemstatesEntry entry;
+            proto2259::ItemstatesEntry entry;
             entry.name = item.name;
             entry.runtimeId = item.networkId;
             entry.componentBased = item.componentBased;
-            entry.version = static_cast<proto2225::ItemstatesEntryVersion>(item.version);
+            entry.version = static_cast<proto2259::ItemstatesEntryVersion>(item.version);
             if (const auto it = components.find(item.name); it != components.end())
                 entry.nbt.bytes = *it->second;
             registry.itemstates.push_back(std::move(entry));

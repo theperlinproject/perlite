@@ -5,7 +5,7 @@
 
 namespace perlite {
     namespace {
-        using namespace proto2225;
+        using namespace proto2259;
 
         ItemLegacy Stack(const BlockCatalog& catalog, const CatalogItem& item, uint16_t meta) {
             ItemLegacy stack;
@@ -22,7 +22,7 @@ namespace perlite {
     }
 
     CreativeContent BuildCreativeContent(const BlockCatalog& catalog) {
-        using namespace proto2225;
+        using namespace proto2259;
         CreativeContent out;
         out.packet.groups.reserve(std::size(creative_data::kGroups));
         out.packet.items.reserve(std::size(creative_data::kItems));

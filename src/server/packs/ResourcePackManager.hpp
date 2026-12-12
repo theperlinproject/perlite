@@ -27,11 +27,11 @@ namespace perlite {
         bool Required() const { return required; }
 
         const ResourcePack* Find(const std::string& packId) const;
-        void FillInfo(proto2225::ResourcePacksInfoPacket& info) const;
-        void FillStack(proto2225::ResourcePackStackPacket& stack) const;
-        bool DataInfo(const std::string& packId, proto2225::ResourcePackDataInfoPacket& out) const;
+        void FillInfo(proto2259::ResourcePacksInfoPacket& info) const;
+        void FillStack(proto2259::ResourcePackStackPacket& stack) const;
+        bool DataInfo(const std::string& packId, proto2259::ResourcePackDataInfoPacket& out) const;
         bool Chunk(const std::string& packId, uint32_t index,
-                   proto2225::ResourcePackChunkDataPacket& out) const;
+                   proto2259::ResourcePackChunkDataPacket& out) const;
 
         static bool ReadPack(const std::string& path, ResourcePack& out, std::string& error);
 

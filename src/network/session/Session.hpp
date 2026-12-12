@@ -52,6 +52,7 @@ namespace perlite {
 
         void OnMessage(std::span<const uint8_t> wire);
         void Tick(uint64_t tick);
+        void OnEmbeddedPause(bool paused);
 
         template <class P> void Send(const P& packet);
         void SendText(uint8_t type, const std::string& source, const std::string& message);
@@ -81,7 +82,7 @@ namespace perlite {
         int ChunkRadius() const { return radius; }
         std::optional<ChunkPos> ChunkFlightLead() const;
         const Connection& Conn() const { return *connection; }
-        const proto2225::Skin& GetSkin() const;
+        const proto2259::Skin& GetSkin() const;
         const std::array<uint8_t, 16>& UuidBytes() const { return uuid; }
 
         void ShowPlayer(const Session& other);
@@ -174,8 +175,8 @@ namespace perlite {
         int ArmorValue() const;
         void DamageHeld(int amount);
         bool Shielding(double fromX, double fromZ) const;
-        void OpenWindow(int window, proto2225::WindowType type, int x, int y, int z);
-        void SendWindowContents(proto2225::ContainerSlotType type, const std::vector<ItemStack>& slots);
+        void OpenWindow(int window, proto2259::WindowType type, int x, int y, int z);
+        void SendWindowContents(proto2259::ContainerSlotType type, const std::vector<ItemStack>& slots);
         void SendWindowData(int property, int value);
         void CloseWindowFromServer();
         int OpenWindowId() const { return openWindow; }
@@ -270,10 +271,10 @@ namespace perlite {
         void OnAuthInput(std::span<const uint8_t> body);
         void OnMovePlayer(std::span<const uint8_t> body);
         void OnStackRequest(std::span<const uint8_t> body);
-        void HandleStackRequests(std::span<const proto2225::ItemStackRequest> requests);
+        void HandleStackRequests(std::span<const proto2259::ItemStackRequest> requests);
         void ResyncStackWindows();
-        void HandleItemUse(const proto2225::TransactionUseItem& use);
-        void CorrectItemUse(const proto2225::TransactionUseItem& use);
+        void HandleItemUse(const proto2259::TransactionUseItem& use);
+        void CorrectItemUse(const proto2259::TransactionUseItem& use);
         void SelectHotbar(int slot);
         void OnMobEquipment(std::span<const uint8_t> body);
         void OnTransaction(std::span<const uint8_t> body);
@@ -292,8 +293,8 @@ namespace perlite {
 
         void SendStartGame();
         void SurvivalTick();
-        void MovementTick(const proto2225::PlayerAuthInputPacket& in, double previousY);
-        void HandleBlockActions(const proto2225::PlayerAuthInputPacket& in);
+        void MovementTick(const proto2259::PlayerAuthInputPacket& in, double previousY);
+        void HandleBlockActions(const proto2259::PlayerAuthInputPacket& in);
         void StartBreaking(int x, int y, int z, int face);
         void StopBreaking();
         void FinishBreaking(int x, int y, int z);
@@ -342,7 +343,7 @@ namespace perlite {
         // BuildPlatform from the client's DeviceOS; 0 is not a valid value, -1 means Unknown.
         int32_t buildPlatform = -1;
         std::array<uint8_t, 16> uuid{};
-        std::unique_ptr<proto2225::Skin> skin;
+        std::unique_ptr<proto2259::Skin> skin;
         bool isOperator = false;
         bool isVisitor = false;
         int flySpeedLevel = 1;
@@ -406,7 +407,7 @@ namespace perlite {
         double lastMoveX = 0, lastMoveZ = 0;
         bool sneaking = false;
         int openWindow = -1;
-        proto2225::WindowType openType = proto2225::WindowType::Inventory;
+        proto2259::WindowType openType = proto2259::WindowType::Inventory;
         bool dead = false;
         bool sleeping = false;
         int bedX = 0, bedY = 0, bedZ = 0;
@@ -434,7 +435,7 @@ namespace perlite {
         uint64_t inputTick = 0;
         // Last accepted nonzero movement/action tick; zero is used by legacy test clients.
         uint64_t lastAuthInputTick = 0;
-        std::vector<proto2225::ItemStackResponsesEntry> recentStackResponses;
+        std::vector<proto2259::ItemStackResponsesEntry> recentStackResponses;
         int dimension = kOverworld;
         bool awaitingDimensionAck = false;
         std::chrono::steady_clock::time_point dimensionChangedAt;

@@ -10,7 +10,7 @@
 #include <thread>
 
 namespace perlite::testclient {
-    namespace proto = perlite::proto2225;
+    namespace proto = perlite::proto2259;
     namespace net = perlite::net;
     inline std::string B64Url(const std::string& s) {
         static const char* t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -111,12 +111,12 @@ namespace perlite::testclient {
             return out;
         }
 
-        void Login(int protocol = 2225) {
+        void Login(int protocol = 2259) {
             proto::RequestNetworkSettingsPacket req;
             req.clientProtocol = protocol;
             Send(req);
             Settle();
-            if (protocol != 2225)
+            if (protocol != 2259)
                 return;
             proto::LoginPacket login;
             login.protocolVersion = protocol;

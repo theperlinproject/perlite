@@ -16,7 +16,7 @@
 
 namespace perlite {
     namespace {
-        namespace proto = perlite::proto2225;
+        namespace proto = perlite::proto2259;
 
         std::string StripNamespace(const std::string& s) {
             return s.starts_with("minecraft:") ? s.substr(10) : s;

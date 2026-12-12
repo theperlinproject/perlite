@@ -585,7 +585,7 @@ namespace perlite {
         if (!info.perliteGenerator.empty())
             root.SetString("PerliteGenerator", info.perliteGenerator);
         root.SetInt("StorageVersion", 10);
-        root.SetInt("NetworkVersion", 2225);
+        root.SetInt("NetworkVersion", 2259);
         root.SetInt("Platform", 2);
         root.SetLong("LastPlayed",
                      static_cast<int64_t>(std::chrono::duration_cast<std::chrono::seconds>(

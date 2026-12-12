@@ -22,9 +22,14 @@ int main() {
     for (int requested : {8, 32, 4, 24, 128, 2, 16})
         CHECK(GrantViewDistance(requested, autoLimit) == requested);
     for (int cap : {2, 8, 12, 32, 64, 128}) {
-        CHECK(EmbeddedViewDistanceLimit(cap, true, 8, std::nullopt) == static_cast<uint32_t>(cap));
-        for (int requested = 2; requested <= kMaxViewDistance; ++requested)
+        const auto localLimit = EmbeddedViewDistanceLimit(cap, true, 8, std::nullopt);
+        CHECK(localLimit == 0);
+        CHECK(EmbeddedViewDistanceLimit(cap, true, 8, cap) == static_cast<uint32_t>(cap));
+        CHECK(EmbeddedViewDistanceLimit(cap, false, std::nullopt, std::nullopt) == static_cast<uint32_t>(cap));
+        for (int requested = 2; requested <= kMaxViewDistance; ++requested) {
+            CHECK(GrantViewDistance(requested, localLimit) == requested);
             CHECK(GrantViewDistance(requested, cap) == std::min(requested, cap));
+        }
     }
     CHECK(EmbeddedViewDistanceLimit(12, true, 8, 24) == 24);
     CHECK(EmbeddedViewDistanceLimit(12, true, 8, 0) == 0);

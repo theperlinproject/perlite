@@ -453,10 +453,10 @@ static void TestBlockCatalog() {
 
 }
 
-static perlite::proto2225::ItemStackRequestActionsEntry
-Act(perlite::proto2225::ItemStackRequestActionsEntryTypeId type, perlite::proto2225::ContainerSlotType from,
-    int fromSlot, perlite::proto2225::ContainerSlotType to, int toSlot, int count) {
-    perlite::proto2225::ItemStackRequestActionsEntry a;
+static perlite::proto2259::ItemStackRequestActionsEntry
+Act(perlite::proto2259::ItemStackRequestActionsEntryTypeId type, perlite::proto2259::ContainerSlotType from,
+    int fromSlot, perlite::proto2259::ContainerSlotType to, int toSlot, int count) {
+    perlite::proto2259::ItemStackRequestActionsEntry a;
     a.typeId = type;
     a.count = static_cast<uint8_t>(count);
     a.source.slotType.containerId = from;
@@ -467,7 +467,7 @@ Act(perlite::proto2225::ItemStackRequestActionsEntryTypeId type, perlite::proto2
 }
 
 static void TestInventory() {
-    namespace p = perlite::proto2225;
+    namespace p = perlite::proto2259;
     using T = p::ItemStackRequestActionsEntryTypeId;
     using C = p::ContainerSlotType;
     const CatalogItem* stone = BlockCatalog::Instance().ItemByName("minecraft:stone");

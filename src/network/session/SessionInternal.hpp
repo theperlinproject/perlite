@@ -20,11 +20,11 @@
 #include <unordered_map>
 
 namespace perlite {
-    namespace proto = proto2225;
+    namespace proto = proto2259;
 
     namespace detail {
-        constexpr int32_t kProtocol = 2225;
-        constexpr const char* kGameVersion = "1.26.60";
+        constexpr int32_t kProtocol = 2259;
+        constexpr const char* kGameVersion = "1.26.70";
         constexpr double kEyeHeight = 1.62;
         constexpr int kChunksPerTick = 6;
         constexpr auto kIdleTimeout = std::chrono::seconds(60);

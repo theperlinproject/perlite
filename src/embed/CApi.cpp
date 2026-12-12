@@ -3,6 +3,7 @@
 
 #include "common/Json.hpp"
 #include "common/Log.hpp"
+#include "network/session/SessionInternal.hpp"
 #include "server/Server.hpp"
 #include "server/ViewDistance.hpp"
 
@@ -40,6 +41,14 @@ PERLITE_API uint32_t perlite_abi_version(void) {
     return 1;
 }
 
+PERLITE_API int32_t perlite_bedrock_protocol(void) {
+    return perlite::detail::kProtocol;
+}
+
+PERLITE_API const char* perlite_bedrock_version(void) {
+    return perlite::detail::kGameVersion;
+}
+
 PERLITE_API void perlite_set_log(perlite_log_fn fn, void* user) {
     if (!fn) {
         SetLogSink(nullptr);
@@ -66,6 +75,8 @@ PERLITE_API perlite_server* perlite_create(const perlite_options* options) {
         if (config.pluginDir.empty())
             config.pluginDir = dir + "/plugins";
         config.loopbackOnly = options && options->loopback_only;
+        config.viewDistance = EmbeddedViewDistanceLimit(config.viewDistance, config.loopbackOnly,
+                                                        std::nullopt, std::nullopt);
         if (options && options->config_json) {
 
             json::Value over;
@@ -194,6 +205,10 @@ PERLITE_API int perlite_run_async(perlite_server* s) {
 
 PERLITE_API int perlite_is_running(perlite_server* s) {
     return s && s->asyncRunning && !s->finished ? 1 : 0;
+}
+
+PERLITE_API int perlite_set_paused(perlite_server* s, int paused) {
+    return s && s->server->SetEmbeddedPaused(paused != 0) ? 0 : -1;
 }
 
 PERLITE_API void perlite_tick(perlite_server* s) {

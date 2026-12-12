@@ -23,7 +23,7 @@
 #include <filesystem>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 namespace net = perlite::net;
 
 #include "world/inventory/Inventory.hpp"

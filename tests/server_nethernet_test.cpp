@@ -35,7 +35,7 @@
 #include <thread>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 namespace net = perlite::net;
 
 namespace {
@@ -335,7 +335,7 @@ namespace {
                      const testauth::Key* assertWith, bool fullHandshake, bool overLan = false,
                      bool sharePort = false) {
         Outcome out;
-        auto probe = minihttp::Request(port, "GET", "/v1/join?version=1.26.60&protocol=2225&platform=1&id=7");
+        auto probe = minihttp::Request(port, "GET", "/v1/join?version=1.26.70&protocol=2259&platform=1&id=7");
         CHECK(probe && probe->status == 200 && probe->contentType == "application/json");
         if (probe) {
             json::Value v;
@@ -346,7 +346,7 @@ namespace {
         if (info) {
             json::Value v;
             CHECK(json::Parse(info->body, v));
-            CHECK(v["protocol"].Int() == 2225 && v["version"].String() == "1.26.60");
+            CHECK(v["protocol"].Int() == 2259 && v["version"].String() == "1.26.70");
         }
 
         rtc::Configuration rc;
@@ -494,12 +494,12 @@ namespace {
         };
 
         proto::RequestNetworkSettingsPacket req;
-        req.clientProtocol = 2225;
+        req.clientProtocol = 2259;
         send(Wire(codec, req));
         CHECK(waitFor(proto::NetworkSettingsPacket::kId));
 
         proto::LoginPacket login;
-        login.protocolVersion = 2225;
+        login.protocolVersion = 2259;
         login.tokens.identity = identity;
         login.tokens.client = clientToken;
         send(Wire(codec, login));
@@ -638,7 +638,7 @@ int main() {
         CHECK(finder.Discover());
         lan::ServerData d;
         CHECK(lan::DecodeServerData(finder.serverData, d));
-        CHECK(d.serverName == config.name && d.protocol == 2225 && d.version == "1.26.60");
+        CHECK(d.serverName == config.name && d.protocol == 2259 && d.version == "1.26.70");
         CHECK(d.connectionType == 4 && d.maxPlayerCount == config.maxPlayers && d.acceptsSelfSignedAuth);
         const Outcome viaLan =
             JoinOver(kPort, guest.Identity(guest.Chain(false), 2), guest.ClientToken(), nullptr, true, true);

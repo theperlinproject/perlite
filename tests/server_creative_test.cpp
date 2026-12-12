@@ -10,7 +10,7 @@
 #include <string_view>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 
 int main(int argc, char** argv) {
     if (argc != 2)

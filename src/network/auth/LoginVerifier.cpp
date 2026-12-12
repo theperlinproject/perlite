@@ -533,7 +533,7 @@ namespace perlite::auth {
 
         bool RefreshTokenKeys() {
             std::string body;
-            if (!HttpsGet("https://client.discovery.minecraft-services.net/api/v1.0/discovery/MinecraftPE/builds/1.26.60",
+            if (!HttpsGet("https://client.discovery.minecraft-services.net/api/v1.0/discovery/MinecraftPE/builds/1.26.70",
                           body))
                 return false;
             json::Value discovery;

@@ -6,7 +6,7 @@
 #include <cmath>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 
 int main(int argc, char** argv) {
     using namespace gameplay;
@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
     CHECK(Read(readTake,decodedTake)&&readTake.remaining()==0);
     CHECK(decodedTake.itemRuntimeId==take.itemRuntimeId&&decodedTake.takerRuntimeId==take.takerRuntimeId);
 
-    // The protocol-2225 input packet supports all three optional payloads at once.
+    // The protocol-2259 input packet supports all three optional payloads at once.
     proto::PlayerAuthInputPacket input;
     input.position={0.5f,64.62f,0.5f};
     input.inputData={proto::InputData::StartSprinting,proto::InputData::ItemInteract,

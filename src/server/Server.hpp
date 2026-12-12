@@ -73,6 +73,10 @@ namespace perlite {
         bool Start(std::string& error);
         void Run();
         void Tick();
+        // Host requests are ordered with loopback packets. Only the server
+        // thread reads or changes the applied pause state.
+        bool SetEmbeddedPaused(bool paused);
+        bool EmbeddedPaused() const { return embeddedPaused; }
         void Stop();
         void RequestStop() { stopRequested = true; }
         bool StopRequested() const { return stopRequested; }
@@ -442,6 +446,7 @@ namespace perlite {
         void SettleSpawn(int dimension, ChunkPos pos);
         void PlaceBonusChest(ChunkPos pos, std::vector<GeneratedExtra>& extras);
         void DrainLocate();
+        void InitializeReadyChunks();
         std::mutex locateMutex;
         std::vector<std::pair<uint64_t, std::string>> locateDone;
         std::vector<std::thread> locateThreads;
@@ -546,6 +551,8 @@ namespace perlite {
         uint64_t tick = 0;
         double tickRateTarget = 20.0;
         bool frozen = false;
+        bool embeddedPaused = false;
+        std::chrono::steady_clock::time_point embeddedPausedAt;
         int64_t stepRemaining = 0;
         int64_t sprintRemaining = 0;
         int64_t sprintTotal = 0;

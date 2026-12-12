@@ -15,7 +15,7 @@
 #include <string>
 
 namespace perlite {
-    namespace proto = proto2225;
+    namespace proto = proto2259;
     using Container = proto::ContainerSlotType;
     using Action = proto::ItemStackRequestActionsEntryTypeId;
 

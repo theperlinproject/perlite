@@ -7,7 +7,7 @@
 #include <vector>
 
 using namespace perlite;
-namespace p = perlite::proto2225;
+namespace p = perlite::proto2259;
 using C = p::ContainerSlotType;
 using A = p::ItemStackRequestActionsEntryTypeId;
 using Entry = p::ItemStackRequestActionsEntry;

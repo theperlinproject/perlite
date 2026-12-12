@@ -352,11 +352,11 @@ namespace perlite::serverdata {
         return bytes;
     }
 
-    const proto2225::BiomeDefinitionListPacket& BiomeDefinitions() {
-        static const proto2225::BiomeDefinitionListPacket packet = [] {
-            proto2225::BiomeDefinitionListPacket p;
+    const proto2259::BiomeDefinitionListPacket& BiomeDefinitions() {
+        static const proto2259::BiomeDefinitionListPacket packet = [] {
+            proto2259::BiomeDefinitionListPacket p;
             for (const Biome& b : kBiomes) {
-                proto2225::BiomeDefinition d;
+                proto2259::BiomeDefinition d;
                 d.nameIndex = static_cast<int16_t>(p.stringList.size());
                 p.stringList.emplace_back(b.name);
                 d.biomeId = 0xFFFF;

@@ -25,7 +25,7 @@
 #include <vector>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 namespace net = perlite::net;
 
 namespace {
@@ -191,13 +191,13 @@ int main(int argc, char** argv) {
     const auto joinBegin = Clock::now();
     for (auto& c : clients) {
         proto::RequestNetworkSettingsPacket req;
-        req.clientProtocol = 2225;
+        req.clientProtocol = 2259;
         c->Send(req);
     }
     pumpAll(3, nullptr);
     for (auto& c : clients) {
         proto::LoginPacket login;
-        login.protocolVersion = 2225;
+        login.protocolVersion = 2259;
         login.tokens.identity = c->account.Identity(c->account.Chain(false), 2);
         login.tokens.client = c->account.ClientToken();
         c->Send(login);

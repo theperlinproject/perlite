@@ -33,7 +33,7 @@
 #include <variant>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 namespace net = perlite::net;
 
 static std::string B64(const std::string& s) {
@@ -203,7 +203,7 @@ int main(int argc, char** argv) {
             reliable->send(rtc::binary(reinterpret_cast<const std::byte*>(p.data()), reinterpret_cast<const std::byte*>(p.data()) + p.size()));
     };
     proto::RequestNetworkSettingsPacket req;
-    req.clientProtocol = 2225;
+    req.clientProtocol = 2259;
     send(Wire(codec, req));
     std::string skin(64 * 64 * 4, '\xff');
     const std::string patch = "{\"geometry\":{\"default\":\"geometry.humanoid.custom\"}}";
@@ -249,7 +249,7 @@ int main(int argc, char** argv) {
     const auto seen = [&](uint32_t id) { for (auto& [i, b] : got) if (i == id) return true; return false; };
     pump(1500);
     proto::LoginPacket login;
-    login.protocolVersion = 2225;
+    login.protocolVersion = 2259;
     {
         // A self-signed chain as an offline client makes it.
         const int64_t now = testauth::Now();

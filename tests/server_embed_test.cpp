@@ -12,7 +12,7 @@
 #include <thread>
 
 using namespace perlite;
-namespace proto = perlite::proto2225;
+namespace proto = perlite::proto2259;
 
 template <class P> static bool SendPacket(Transport& t, BatchCodec& codec, const P& packet) {
     std::vector<uint8_t> body, content;
@@ -54,7 +54,7 @@ int main() {
     std::filesystem::create_directories(dir);
     {
         std::ofstream properties(dir / "server.properties");
-        properties << "online-mode=true\n";
+        properties << "online-mode=true\nview-distance=8\n";
         CHECK(properties.good());
     }
 
@@ -131,6 +131,10 @@ int main() {
         centerZ = static_cast<int>(std::floor(publisher.coordinates.z / 16.0));
     };
     requestRadius(8, 8);
+    CHECK(WaitFor(*transport, codec, proto::PlayStatusPacket::kId, seen));
+    proto::SetLocalPlayerAsInitializedPacket initialized;
+    CHECK(SendPacket(*transport, codec, initialized));
+    CHECK(embedded.SetPaused(true));
     requestRadius(24, 24);
     requestRadius(2, 2);
     requestRadius(12, 12);
@@ -147,6 +151,9 @@ int main() {
             outsideInitial = std::abs(chunk.x - centerX) > 8 || std::abs(chunk.z - centerZ) > 8;
     }
     CHECK(outsideInitial);
+    CHECK(embedded.SetPaused(false));
+    requestRadius(16, 16);
+    CHECK(embedded.SetPaused(true)); // stopping a paused server must not hang
 
     transport->Disconnect();
     CHECK(!transport->IsConnected());

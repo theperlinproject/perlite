@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace perlite::proto2225 {
+namespace perlite::proto2259 {
     struct AvailableCommandsPacket;
 }
 
@@ -117,6 +117,6 @@ namespace perlite {
 
     struct CommandDef;
 
-    void FillAvailableCommands(perlite::proto2225::AvailableCommandsPacket& out,
+    void FillAvailableCommands(perlite::proto2259::AvailableCommandsPacket& out,
                                const std::map<std::string, CommandDef>& commands, bool isOperator);
 }

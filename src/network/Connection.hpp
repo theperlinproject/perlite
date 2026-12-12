@@ -24,7 +24,7 @@ namespace perlite {
     };
 
     struct NetEvent {
-        enum class Type : uint8_t { Open, Message, Close };
+        enum class Type : uint8_t { Open, Message, Close, HostPause, HostResume };
         Type type = Type::Message;
         std::shared_ptr<Connection> connection;
         std::vector<uint8_t> data;
